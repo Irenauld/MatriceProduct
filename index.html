@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produit de Matrices</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #161616;
+    --border: #2a2a2a;
+    --accent: #FF4D00;
+    --accent2: #00d4ff;
+    --accent3: #ffe600;
+    --text: #f0f0f0;
+    --muted: #888;
+    --green: #00ff9d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,77,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,77,0,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header .tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .header h1 {
+    font-size: clamp(28px, 7vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 40%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* SECTION */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* RULE BOX */
+  .rule-box {
+    background: rgba(255,77,0,0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 4px 4px 0;
+    padding: 14px 18px;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .rule-box strong { color: var(--accent); }
+
+  /* DIMENSION CHECK */
+  .dim-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .dim-box {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 18px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+  }
+  .dim-box .label { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+  .dim-box .val { font-size: 20px; font-weight: 700; }
+  .dim-box .val .match { color: var(--accent2); }
+  .dim-arrow { font-size: 22px; color: var(--accent3); }
+  .dim-result { background: rgba(0,212,255,0.08); border-color: var(--accent2); }
+  .dim-result .val { color: var(--accent2); }
+
+  /* INTERACTIVE PRODUCT */
+  .matrices-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .matrix-block { text-align: center; }
+  .matrix-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .matrix {
+    display: inline-grid;
+    gap: 6px;
+    padding: 14px 8px;
+    position: relative;
+    background: #1a1a1a;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  /* brackets */
+  .matrix::before, .matrix::after {
+    content: '';
+    position: absolute;
+    top: 4px; bottom: 4px;
+    width: 6px;
+    border: 2px solid var(--muted);
+  }
+  .matrix::before { left: 2px; border-right: none; border-radius: 2px 0 0 2px; }
+  .matrix::after  { right: 2px; border-left: none;  border-radius: 0 2px 2px 0; }
+
+  .matrix.mat-a { --cols: 2; grid-template-columns: repeat(2, 1fr); }
+  .matrix.mat-b { --cols: 2; grid-template-columns: repeat(2, 1fr); }
+  .matrix.mat-r { --cols: 2; grid-template-columns: repeat(2, 1fr); }
+
+  .cell {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+    cursor: default;
+    color: var(--text);
+    background: #222;
+  }
+
+  .cell.hl-row {
+    background: rgba(255,77,0,0.25);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .cell.hl-col {
+    background: rgba(0,212,255,0.2);
+    border-color: var(--accent2);
+    color: #fff;
+  }
+  .cell.hl-result {
+    background: rgba(0,255,157,0.2);
+    border-color: var(--green);
+    color: var(--green);
+    transform: scale(1.15);
+    z-index: 2;
+  }
+  .cell.dim { opacity: 0.25; }
+
+  .op-sign {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent3);
+    padding: 0 4px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* CALC ZONE */
+  .calc-zone {
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    min-height: 60px;
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+  .calc-zone .step { color: var(--muted); }
+  .calc-zone .highlight-a { color: var(--accent); font-weight: 700; }
+  .calc-zone .highlight-b { color: var(--accent2); font-weight: 700; }
+  .calc-zone .highlight-r { color: var(--green); font-weight: 700; }
+  .calc-zone .equals { color: var(--accent3); }
+
+  /* BUTTONS */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(255,77,0,0.08); }
+  .btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .btn-all {
+    width: 100%;
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    padding: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 3px;
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+  }
+  .btn-all:hover { opacity: 0.85; }
+
+  /* RULES GRID */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .rule-card {
+    background: #111;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 14px;
+  }
+  .rule-card .icon { font-size: 22px; margin-bottom: 8px; }
+  .rule-card h4 { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; color: var(--accent3); }
+  .rule-card p { font-size: 12px; color: var(--muted); line-height: 1.6; font-family: 'Space Mono', monospace; }
+  .rule-card p strong { color: var(--text); }
+
+  /* FORMULA STEPS */
+  .steps-list { list-style: none; counter-reset: steps; }
+  .steps-list li {
+    counter-increment: steps;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .steps-list li:last-child { border-bottom: none; }
+  .steps-list li::before {
+    content: counter(steps);
+    min-width: 28px; height: 28px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    margin-top: 30px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--border);
+    letter-spacing: 2px;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .pulse {
+    animation: pulse 0.4s ease;
+  }
+  @keyframes pulse {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="tag">Algèbre Linéaire</div>
+    <h1>Produit de Matrices</h1>
+    <p>// visualisation interactive — TIF</p>
+  </div>
+
+  <!-- SECTION 1 : RÈGLE -->
+  <div class="section" style="animation-delay:0.1s">
+    <div class="section-title">01 — La règle fondamentale</div>
+    <div class="rule-box">
+      La case <strong>(i, j)</strong> du résultat = <strong>ligne i de A</strong> × <strong>colonne j de B</strong><br>
+      terme à terme, puis on additionne tout.
+    </div>
+    <ul class="steps-list">
+      <li>Prends la <span style="color:var(--accent);font-weight:700">ligne i</span> de la matrice A (tu lis horizontalement →)</li>
+      <li>Prends la <span style="color:var(--accent2);font-weight:700">colonne j</span> de la matrice B (tu lis verticalement ↓)</li>
+      <li>Multiplie les éléments face à face : a₁×b₁, a₂×b₂, ...</li>
+      <li>Additionne tous ces produits → tu obtiens la case <span style="color:var(--green);font-weight:700">(i,j)</span></li>
+    </ul>
+  </div>
+
+  <!-- SECTION 2 : DIMENSIONS -->
+  <div class="section" style="animation-delay:0.2s">
+    <div class="section-title">02 — Condition sur les dimensions</div>
+    <p style="font-size:13px; color:var(--muted); margin-bottom:14px; font-family:'Space Mono',monospace;">
+      Pour que A×B existe, le nombre de <span style="color:var(--accent2)">colonnes de A</span> doit égaler le nombre de <span style="color:var(--accent2)">lignes de B</span>.
+    </p>
+    <div class="dim-visual">
+      <div class="dim-box">
+        <div class="label">Matrice A</div>
+        <div class="val">m × <span class="match">n</span></div>
+      </div>
+      <div class="dim-arrow">×</div>
+      <div class="dim-box">
+        <div class="label">Matrice B</div>
+        <div class="val"><span class="match">n</span> × p</div>
+      </div>
+      <div class="dim-arrow">=</div>
+      <div class="dim-box dim-result">
+        <div class="label">Résultat</div>
+        <div class="val">m × p</div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);text-align:center;font-family:'Space Mono',monospace;">
+      ⚠ Les deux <span style="color:var(--accent2)">n</span> doivent être identiques — sinon le produit est impossible.
+    </p>
+  </div>
+
+  <!-- SECTION 3 : INTERACTIVE -->
+  <div class="section" style="animation-delay:0.3s">
+    <div class="section-title">03 — Calcul interactif — clique sur une case résultat</div>
+
+    <div class="matrices-wrap">
+      <!-- Matrix A -->
+      <div class="matrix-block">
+        <div class="matrix-name">A</div>
+        <div class="matrix mat-a" id="matA">
+          <div class="cell" data-row="0" data-col="0">1</div>
+          <div class="cell" data-row="0" data-col="1">2</div>
+          <div class="cell" data-row="1" data-col="0">3</div>
+          <div class="cell" data-row="1" data-col="1">4</div>
+        </div>
+      </div>
+
+      <div class="op-sign">×</div>
+
+      <!-- Matrix B -->
+      <div class="matrix-block">
+        <div class="matrix-name">B</div>
+        <div class="matrix mat-b" id="matB">
+          <div class="cell" data-row="0" data-col="0">5</div>
+          <div class="cell" data-row="0" data-col="1">6</div>
+          <div class="cell" data-row="1" data-col="0">7</div>
+          <div class="cell" data-row="1" data-col="1">8</div>
+        </div>
+      </div>
+
+      <div class="op-sign">=</div>
+
+      <!-- Result -->
+      <div class="matrix-block">
+        <div class="matrix-name">A × B</div>
+        <div class="matrix mat-r" id="matR">
+          <div class="cell" data-row="0" data-col="0" id="r00">?</div>
+          <div class="cell" data-row="0" data-col="1" id="r01">?</div>
+          <div class="cell" data-row="1" data-col="0" id="r10">?</div>
+          <div class="cell" data-row="1" data-col="1" id="r11">?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calc zone -->
+    <div class="calc-zone" id="calcZone">
+      <span style="color:var(--muted)">👆 Clique sur une case de A×B pour voir le détail du calcul...</span>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-grid">
+      <button class="btn" onclick="showCell(0,0)">Case (1,1)</button>
+      <button class="btn" onclick="showCell(0,1)">Case (1,2)</button>
+      <button class="btn" onclick="showCell(1,0)">Case (2,1)</button>
+      <button class="btn" onclick="showCell(1,1)">Case (2,2)</button>
+    </div>
+    <button class="btn-all" onclick="showAll()">▶ Tout révéler</button>
+  </div>
+
+  <!-- SECTION 4 : PIÈGES -->
+  <div class="section" style="animation-delay:0.4s">
+    <div class="section-title">04 — Les 3 pièges à éviter</div>
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="icon">🔄</div>
+        <h4>Non commutatif</h4>
+        <p><strong>A×B ≠ B×A</strong><br>L'ordre change tout ! Toujours respecter la position de chaque matrice.</p>
+      </div>
+      <div class="rule-card">
+        <div class="icon">📐</div>
+        <h4>Dimensions</h4>
+        <p>Vérifie toujours que <strong>colonnes(A) = lignes(B)</strong> avant de commencer.</p>
+      </div>
+      <div class="rule-card">
+        <div class="icon">🚫</div>
+        <h4>Résultat nul</h4>
+        <p><strong>A×B = 0</strong> ne signifie pas A=0 ou B=0. Des matrices non nulles peuvent donner zéro.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">TIF — TOKPLONOU IRÉNAULD // ALGÈBRE LINÉAIRE</div>
+</div>
+
+<script>
+  const A = [[1,2],[3,4]];
+  const B = [[5,6],[7,8]];
+  const R = [
+    [A[0][0]*B[0][0]+A[0][1]*B[1][0], A[0][0]*B[0][1]+A[0][1]*B[1][1]],
+    [A[1][0]*B[0][0]+A[1][1]*B[1][0], A[1][0]*B[0][1]+A[1][1]*B[1][1]]
+  ];
+
+  let revealed = [
+    [false, false],
+    [false, false]
+  ];
+
+  function clearHighlights() {
+    document.querySelectorAll('.cell').forEach(c => {
+      c.classList.remove('hl-row','hl-col','hl-result','dim');
+    });
+    document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+  }
+
+  function showCell(i, j) {
+    clearHighlights();
+
+    // Highlight buttons
+    const btnIndex = i * 2 + j;
+    document.querySelectorAll('.btn')[btnIndex].classList.add('active');
+
+    // Dim all cells first
+    document.querySelectorAll('#matA .cell, #matB .cell').forEach(c => c.classList.add('dim'));
+
+    // Highlight row i of A
+    document.querySelectorAll('#matA .cell').forEach(c => {
+      if (parseInt(c.dataset.row) === i) {
+        c.classList.remove('dim');
+        c.classList.add('hl-row');
+      }
+    });
+
+    // Highlight col j of B
+    document.querySelectorAll('#matB .cell').forEach(c => {
+      if (parseInt(c.dataset.col) === j) {
+        c.classList.remove('dim');
+        c.classList.add('hl-col');
+      }
+    });
+
+    // Result cell
+    const rCell = document.getElementById(`r${i}${j}`);
+    rCell.classList.add('hl-result');
+    rCell.classList.add('pulse');
+    setTimeout(() => rCell.classList.remove('pulse'), 400);
+
+    // Reveal result
+    revealed[i][j] = true;
+    rCell.textContent = R[i][j];
+
+    // Calc zone
+    const rowA = A[i];
+    const colB = B.map(r => r[j]);
+    let terms = rowA.map((v,k) => `<span class="highlight-a">${v}</span>×<span class="highlight-b">${colB[k]}</span>`).join(' + ');
+    let values = rowA.map((v,k) => `<span class="highlight-a">${v*colB[k]}</span>`).join(' + ');
+
+    document.getElementById('calcZone').innerHTML =
+      `<span class="step">Case (${i+1},${j+1}) :</span><br>` +
+      `= ${terms}<br>` +
+      `= ${values}<br>` +
+      `<span class="equals">= </span><span class="highlight-r">${R[i][j]}</span>`;
+  }
+
+  function showAll() {
+    for(let i=0;i<2;i++) for(let j=0;j<2;j++) {
+      const rCell = document.getElementById(`r${i}${j}`);
+      rCell.textContent = R[i][j];
+      rCell.classList.add('hl-result');
+      revealed[i][j] = true;
+    }
+    clearHighlights();
+    document.querySelectorAll('#matR .cell').forEach(c => c.classList.add('hl-result'));
+    document.getElementById('calcZone').innerHTML =
+      `<span class="step">Matrice résultat complète :</span><br>` +
+      `<span class="highlight-a">19</span> = 1×5 + 2×7 &nbsp;&nbsp; ` +
+      `<span class="highlight-a">22</span> = 1×6 + 2×8<br>` +
+      `<span class="highlight-b">43</span> = 3×5 + 4×7 &nbsp;&nbsp; ` +
+      `<span class="highlight-b">50</span> = 3×6 + 4×8`;
+  }
+
+  // Make result cells clickable
+  document.querySelectorAll('#matR .cell').forEach(c => {
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', () => {
+      showCell(parseInt(c.dataset.row), parseInt(c.dataset.col));
+    });
+  });
+</script>
+</body>
+</html>
